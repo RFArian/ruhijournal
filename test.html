@@ -778,7 +778,7 @@ ul,ol{list-style:none}
     <div class="an-main">
       <p class="an-kicker"><span class="ln"><span>Stop the presses.</span></span></p>
       <h1 class="an-h">
-        <span class="ln"><span>Happy birthday,</span></span>
+        <span class="ln"><span>Happy Birthday,</span></span>
         <span class="ln l2"><span>Ruhi.</span></span>
       </h1>
     </div>
@@ -1248,7 +1248,7 @@ function seeded(seed){ let s = seed>>>0; return () => (s = (s*1664525 + 10139042
    until PHOTOS[key] loads. A missing file never breaks the layout. */
 function loadAny(im, src){
   const base = src.replace(/\.[a-z]+$/i, "");
-  const list = [src, ...["png","jpg","jpeg","PNG","JPG","JPEG"].map(x => base+"."+x).filter(u => u !== src)];
+  const list = [src, ...["png","jpg","jpeg","webp","PNG","JPG","JPEG","WEBP"].map(x => base+"."+x).filter(u => u !== src)];
   let i = 0;
   im.onerror = () => { if(++i < list.length) im.src = list[i]; };
   im.src = list[0];
