@@ -1,14 +1,11 @@
-// Emails a review through Resend. Set RESEND_API_KEY and REVIEW_TO in Vercel, never in this file.
+// Vercel function: receives the review form and emails it to you through Resend.
 module.exports = async (req, res) => {
-  if (req.method !== "POST") return res.status(405).json({ ok: false });
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
-  const body = req.body || {};
-  const name = String(body.name || "").replace(/[\r\n]+/g, " ").trim().slice(0, 60);
-  const feedback = String(body.feedback || "").trim().slice(0, 1200);
-  const rating = Number(body.rating);
-  if (!name || !feedback || !Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return res.status(400).json({ ok: false });
-  }
+  const { name, rating, feedback } = req.body || {};
+  if (!feedback) return res.status(400).json({ error: "Feedback is empty" });
+
+  const clean = (v, max) => String(v ?? "").slice(0, max);
 
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -17,16 +14,16 @@ module.exports = async (req, res) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: "THE R. JOURNAL <onboarding@resend.dev>",
-      to: [process.env.REVIEW_TO],
-      subject: `New review from ${name}: ${rating}/5`,
-      text: `${name} rated the edition ${rating}/5\n\n${feedback}`,
+      from: "The R. Journal <onboarding@resend.dev>",
+      to: process.env.REVIEW_TO,
+      subject: "New review of The R. Journal",
+      text: `Name: ${clean(name, 100)}\nRating: ${clean(rating, 20)}\n\n${clean(feedback, 1200)}`,
     }),
   });
 
   if (!r.ok) {
-    console.error("Resend error", r.status, await r.text());
-    return res.status(502).json({ ok: false });
+    console.error(r.status, await r.text());
+    return res.status(502).json({ error: "Email failed" });
   }
   return res.status(200).json({ ok: true });
 };
